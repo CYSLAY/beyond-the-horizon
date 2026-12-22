@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#03060b">
+<meta name="color-scheme" content="dark">
+<title>视界之外 · Beyond the Horizon</title>
+<style>
+:root{--g:#ffbc77;--paper:#f4f7fa;--faint:#c4cbd4;--pad:clamp(23px,3.15vw,72px);--top:clamp(22px,4.2vh,59px);--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#020305;color:var(--paper);font:14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#flight{width:100%;height:100%;display:block;outline:none;touch-action:none;cursor:grab}
+#flight:active{cursor:grabbing}
+#hud{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,#01030990,transparent 16%,transparent 81%,#010306b8);text-shadow:0 1px 6px #000;transition:opacity .3s}
+button{font:inherit;pointer-events:auto;color:inherit;background:none;padding:0;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:color .18s,border-color .18s,background .18s}
+button:focus-visible,select:focus-visible{outline:2px solid var(--g);outline-offset:4px}
+button:hover{color:var(--g)}
+svg{display:block;overflow:visible}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+.logo{display:flex;align-items:center;gap:15px;position:absolute;top:var(--top);left:var(--pad)}
+.logo svg{width:54px;height:44px}
+.wordmark{font-weight:600;font-size:22px;letter-spacing:.26em;white-space:nowrap;line-height:1.1}
+.wordmark small{display:block;font:500 8px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.186em;color:#dde0e5;margin-top:8px}
+.tools{position:absolute;top:var(--top);right:var(--pad);display:flex;align-items:center;gap:10px}
+.tools button{border:1px solid #e1edff38;background:#08101b61;display:flex;align-items:center;justify-content:center;gap:9px;width:42px;height:42px;border-radius:100%;backdrop-filter:blur(10px)}
+.tools button:hover{background:#d8e5f016;color:white;border-color:#d8e5f078}
+.tools #guide{width:auto;border-radius:23px;padding:0 18px;font-size:13px;letter-spacing:.07em;margin-left:4px}
+.tools button[aria-pressed=true]{color:var(--g)}
+#sound.playing .quiet,#sound:not(.playing) .unmuted,body:not(.full) .compress,body.full .expand{display:none}
+#heading{position:absolute;width:clamp(260px,26vw,475px);height:56px;left:50%;transform:translateX(-50%);top:calc(var(--top) - 5px);mask-image:linear-gradient(90deg,transparent,black 18%,black 82%,transparent)}
+#notice{position:absolute;left:50%;top:calc(var(--top) + 68px);transform:translateX(-50%) translateY(-7px);padding:9px 19px;opacity:0;border-radius:22px;background:#050b14bc;letter-spacing:.1em;font-size:13px;white-space:nowrap;transition:opacity .24s,transform .24s}
+#notice.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.readouts{position:absolute;bottom:clamp(24px,5.2vh,66px);left:var(--pad);right:var(--pad);display:flex;align-items:flex-end;justify-content:space-between}
+.telemetry{width:clamp(174px,14.6vw,249px)}
+.label{display:flex;align-items:center;gap:9px;letter-spacing:.16em;color:#e7e9ee;font-size:12px;font-weight:500}
+.label svg{color:var(--g);width:17px;height:17px}
+.value{margin:9px 0 12px;font-size:clamp(31px,2.7vw,48px);line-height:1;font-weight:350;letter-spacing:.025em;font-variant-numeric:tabular-nums}
+.unit{font:normal 12px var(--mono);letter-spacing:.08em;color:var(--faint);margin-left:9px;text-transform:uppercase}
+.throttle{height:9px;mask-image:repeating-linear-gradient(90deg,black 0 3px,transparent 3px 6px);background:#cbd8e654}
+#power{width:2%;height:100%;background:var(--g)}
+#status{display:flex;gap:15px;align-items:center;text-align:right}
+#status .label{justify-content:flex-end}
+#status .value{font-size:clamp(24px,2vw,38px);margin:10px 0}
+#radar{width:clamp(80px,7vw,112px);height:auto;aspect-ratio:1}
+#lock{font-size:12px;letter-spacing:.09em;color:var(--g);display:inline-flex;align-items:center;gap:7px;min-height:21px}
+#lock:hover{text-decoration:underline;text-underline-offset:4px}
+#lock svg{width:15px;height:15px}
+#hints{position:absolute;bottom:clamp(25px,5.4vh,72px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:clamp(17px,1.85vw,36px);white-space:nowrap}
+.hint{display:inline-flex;align-items:center;font-size:13px;letter-spacing:.064em;color:#ccd1d9;gap:9px}
+.keys{display:inline-flex;gap:4px;white-space:nowrap}
+kbd{display:inline-flex;align-items:center;justify-content:center;font:500 12px/1 var(--mono);color:#f6f7f9;letter-spacing:.01em;border:1px solid #d5e4f356;background:linear-gradient(#e2eff616,#839bb711);min-width:24px;height:24px;border-radius:5px;padding:0 5px;box-shadow:0 1px 0 #b4c2d433}
+kbd.on,.hint:hover kbd{color:var(--g);border-color:#ffbd78b0;background:#ffbf771e}
+.hint:hover{color:#fff}
+body.clean #hud{opacity:0;visibility:hidden}
+body.clean #flight{cursor:none}
+#loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:24px;background:#020407;letter-spacing:.12em;z-index:4}
+#loading b{font-size:21px;font-weight:500;letter-spacing:.28em}
+#loading span{font-size:13px;color:var(--faint);letter-spacing:.08em}
+#loading button{color:var(--g)}
+dialog{position:fixed;color:var(--paper);background:linear-gradient(136deg,#131923f5,#080d14f5);width:min(600px,94vw);padding:30px 34px;border:1px solid #dae8ff36;border-radius:18px;max-height:94dvh;overflow:auto;box-shadow:0 25px 90px #0008}
+dialog::backdrop{background:#01030896;backdrop-filter:blur(9px)}
+dialog header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+dialog h1{font-size:22px;margin:0;letter-spacing:.15em;font-weight:500}
+#close{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid #bdcce04a}
+.guidegrid{display:grid;grid-template-columns:1fr 1fr;column-gap:29px;row-gap:16px;padding:21px 0;border-top:1px solid #cddfff24;border-bottom:1px solid #cddfff24}
+.guidegrid>div{display:flex;justify-content:space-between;align-items:center;color:#d9e0e7;font-size:13px;gap:5px}
+.guidegrid kbd{height:22px;font-size:11px;min-width:22px}
+dialog p{font-size:13px;color:#b7c0cc;line-height:1.8;margin:16px 0 20px}
+.options{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+select{padding:7px 13px;border-radius:7px;border:1px solid #bbc3d441;color:var(--paper);background:#111720;font:inherit;cursor:pointer}
+.options label{font-size:13px;display:flex;align-items:center;gap:10px}
+.actions{display:flex;gap:12px;margin-top:23px}
+.actions button{flex:1;min-height:44px;font-size:14px;letter-spacing:.12em;border:1px solid #dae8ff38;border-radius:8px;background:#c8dfff0a}
+#resume{background:#ffca8c;color:#251b13;border:none;font-weight:600}
+#resume:hover{background:#ffddae}
+@media(max-width:1170px){#hints{gap:15px}.hint{font-size:12px;gap:6px}kbd{min-width:21px;height:22px}.optional{display:none}#radar{width:74px}}
+@media(max-width:970px){#hints{gap:14px}#radar{display:none}.tools{gap:7px}.tools #guide{width:40px;padding:0}.tools #guide span{display:none}.tools button{width:40px;height:40px}.telemetry{width:152px}.logo{gap:12px}.wordmark{font-size:19px}.wordmark small{font-size:7px}.logo svg{width:45px}.unit{font-size:10px}}
+@media(max-width:820px){#heading{display:none}#hints{bottom:20px}.readouts{bottom:72px}.label{font-size:11px}.value,#status .value{font-size:22px}.throttle{height:6px}.wordmark{font-size:17px}.wordmark small{letter-spacing:.119em}.logo{gap:8px}.logo svg{width:38px}}
+@media(max-width:560px){.guidegrid{grid-template-columns:1fr;row-gap:12px}dialog{padding:21px}.wordmark small{display:none}.logo{height:34px}.logo svg{width:29px}.wordmark{letter-spacing:.14em}.tools button,.tools #guide{height:34px;width:34px;margin:0}.ico{width:17px;height:17px}#hints{gap:11px}#hints kbd{height:19px;min-width:16px;font-size:10px;padding:0 3px}.hint{font-size:11px;gap:4px}.telemetry{width:112px}.keys{gap:2px}:root{--pad:16px}}
+@media(max-height:580px){.readouts{bottom:20px}.label{font-size:10px}.value,#status .value{font-size:21px;margin:5px 0 7px}.throttle{height:5px}.logo,.tools{transform:scale(.84);transform-origin:top left}.tools{transform-origin:top right}#radar,#heading{display:none}#hints{bottom:19px}#notice{top:16px}}
+@media(max-width:820px) and (max-height:580px){#hints{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="flight" tabindex="0" aria-label="飞船外部视角。W、S 前进后退，A、D 左右，Q 下降，E 上升，按问号键查看操作指南。"></canvas>
+<div id="hud">
+  <div class="logo">
+    <svg viewBox="0 0 58 44" fill="none" aria-hidden="true">
+      <g transform="rotate(-26 29 22)">
+        <circle cx="29" cy="22" r="16.4" stroke="#f6f8fb" stroke-width="1.65"/>
+        <path d="M12.7 19.5a16.6 16.6 0 0 1 32.6 0c-10.9 2-21.7 2-32.6 0Z" fill="#f6f8fb"/>
+        <path d="M14 17C-10 21 1 28 29 28s39-7 15-11" stroke="#ffbf7b" stroke-width="2.25" stroke-linecap="round"/>
+        <path d="M16 32c9 2 17 2 26 0" stroke="#f6f8fb" stroke-width="1.3"/>
+      </g>
+    </svg>
+    <div class="wordmark">视界之外<small>BEYOND THE HORIZON</small></div>
+  </div>
+  <canvas id="heading" aria-label="航向角"></canvas>
+  <nav class="tools">
+    <button id="sound" title="开启声音 (M)" aria-label="开启声音">
+      <svg class="ico quiet" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM16 10l5 5m0-5-5 5"/></svg>
+      <svg class="ico unmuted" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6M18 5.5a9 9 0 0 1 0 13"/></svg>
+    </button>
+    <button id="pause" title="暂停 (P)" aria-label="暂停"><svg class="ico" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></svg></button>
+    <button id="full" title="全屏 (F)" aria-label="全屏"><svg class="ico" viewBox="0 0 24 24"><path class="expand" d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/><path class="compress" d="M4 9h5V4m6 0v5h5m0 6h-5v5M9 20v-5H4"/></svg></button>
+    <button id="guide" title="操作指南 (?)"><svg class="ico" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2.5"/><path d="M5 9h.1M8.5 9h.1M12 9h.1M15.5 9h.1M19 9h.1M5 12h.1M8.5 12h.1M12 12h.1M15.5 12h.1M19 12h.1M8 15.4h8"/></svg><span>操作指南</span></button>
+  </nav>
+  <div id="notice" role="status"></div>
+  <div class="readouts">
+    <div class="telemetry">
+      <div class="label"><svg class="ico" viewBox="0 0 24 24"><path d="M3.5 18a10 10 0 1 1 17 0M6.8 8.5l1.1 1.1M12 6v1.5M5 14h1.3m11.4 0H19M12 15l5-7"/><circle cx="12" cy="15" r="1.5"/></svg><span id="speedLabel">航行速度</span></div>
+      <div class="value"><span id="speed">0</span><span class="unit">km/s</span></div>
+      <div class="throttle"><div id="power"></div></div>
+    </div>
+    <div id="status">
+      <div>
+        <div class="label">距黑洞中心</div>
+        <div class="value"><span id="distance">—</span><span class="unit">亿公里</span></div>
+        <button id="lock" title="切换黑洞锁定 (L)"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.4"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></svg><span id="mode">锁定黑洞</span></button>
+      </div>
+      <canvas id="radar" aria-label="黑洞与行星相对方位"></canvas>
+    </div>
+  </div>
+  <div id="hints"></div>
+</div>
+<dialog id="menu" aria-labelledby="caption">
+  <header><h1 id="caption">操作指南</h1><button id="close" aria-label="关闭"><svg class="ico" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+  <div class="guidegrid" id="bindings"></div>
+  <p>按住 W 接近黑洞，按住 Shift 加速。方向键或拖动可自由转向，按 L 重新对准黑洞。<br>飞船翼展 32 米，黑洞视界直径约 5.9 亿公里。航行时间最高加速 6,000 倍，靠近行星时自动放慢。</p>
+  <div class="options">
+    <label>画质<select id="quality"><option value="auto">自动调节</option><option value="high">超清</option><option value="medium">均衡</option><option value="low">流畅</option></select></label>
+    <label>观测点<select id="location"><option value="">保持当前位置</option><option value="0">远航起点</option><option value="7">小行星近景</option><option value="6">黑洞近景</option><option value="5">掠过光弧 · 环星同框</option><option value="1">吸积盘上方</option><option value="2">冰海星</option><option value="3">岩月</option><option value="4">环星</option></select></label>
+  </div>
+  <div class="actions"><button id="returnHome">回到起点</button><button id="resume">继续飞行</button></div>
+</dialog>
+<div id="loading"><b>视界之外</b><span id="loadText">正在生成星空与光线路径…</span><button hidden id="reload" onclick="location.reload()">重新载入</button></div>
+<noscript>请在启用 JavaScript 和 WebGL 2 的浏览器中打开。</noscript>
+<!--JS-->
+</body>
+</html>
